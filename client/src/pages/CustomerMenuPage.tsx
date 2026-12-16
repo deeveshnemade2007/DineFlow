@@ -183,8 +183,8 @@ export function CustomerMenuPage() {
     };
 
     const poll = setInterval(() => {
-      refreshAll();
-    }, 5000);
+      if (!document.hidden) refreshAll();
+    }, 12000);
 
     socket.on('order:created', refreshAll);
     socket.on('order:updated', (ord: any) => {

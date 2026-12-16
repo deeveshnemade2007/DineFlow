@@ -119,7 +119,9 @@ export function OwnerDashboardPage() {
   useEffect(() => {
     const socket = getSocket();
     const refresh = () => loadCore().catch(() => {});
-    const poll = setInterval(refresh, 8000);
+    const poll = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 15000);
     socket.on('order:created', refresh);
     socket.on('order:updated', refresh);
     socket.on('payment:completed', refresh);
@@ -144,9 +146,12 @@ export function OwnerDashboardPage() {
 
   useEffect(() => {
     if (activeNav === 'tables-qr' && tablesData.length > 0) {
-      tablesData.forEach((t) => {
-        if (!qrImages[t.id]) fetchQr(t.id).catch(() => {});
-      });
+      const missing = tablesData.filter((t) => !qrImages[t.id]);
+      if (missing.length > 0) {
+        Promise.all(missing.slice(0, 4).map((t) => fetchQr(t.id).catch(() => {}))).then(() => {
+          missing.slice(4).forEach((t) => fetchQr(t.id).catch(() => {}));
+        });
+      }
     }
   }, [activeNav, tablesData, qrImages]);
 

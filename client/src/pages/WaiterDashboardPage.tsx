@@ -32,7 +32,9 @@ export function WaiterDashboardPage() {
   useEffect(() => {
     const socket = getSocket();
     const refresh = () => loadWaiterDesk().catch(() => {});
-    const poll = setInterval(refresh, 5000);
+    const poll = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 12000);
     socket.on('floor:updated', refresh);
     socket.on('floor:table-updated', refresh);
     socket.on('order:created', refresh);
