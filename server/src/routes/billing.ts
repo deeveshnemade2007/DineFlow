@@ -108,7 +108,7 @@ async function generateOrRefreshBill(tableSessionId: string) {
       where: { id: bill.id },
       include: { items: true, payments: true, refunds: true },
     });
-  });
+  }, { timeout: 20000, maxWait: 10000 });
 }
 
 /**
@@ -300,7 +300,7 @@ billingRouter.post('/customer/pay', authenticateTableSession, async (req, res) =
       }
 
       return { payment, updatedBill };
-    });
+    }, { timeout: 20000, maxWait: 10000 });
 
     await syncTableDerivedStates(ctx.tableId);
     emitRestaurantEvent(ctx.restaurantId, 'payment:completed', result);

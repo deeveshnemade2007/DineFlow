@@ -270,7 +270,7 @@ ordersRouter.post('/customer', authenticateTableSession, async (req, res) => {
       }
 
       return createdOrder;
-    });
+    }, { timeout: 20000, maxWait: 10000 });
 
     await syncTableDerivedStates(ctx.tableId);
 
@@ -490,7 +490,7 @@ ordersRouter.patch('/:id/status', authenticate, requireRestaurantAccess, require
         where: { id: existing.id },
         include: { table: true, items: { include: { kitchenStation: true } } },
       });
-    });
+    }, { timeout: 20000, maxWait: 10000 });
 
     await syncTableDerivedStates(existing.tableId);
 

@@ -133,32 +133,29 @@ authRouter.post('/setup-restaurant', async (req, res) => {
         },
       });
 
-      for (const cat of DEFAULT_CATEGORIES) {
-        await tx.menuCategory.create({
-          data: {
-            restaurantId: restaurant.id,
-            name: cat.name,
-            sortOrder: cat.sortOrder,
-          },
-        });
-      }
+      await tx.menuCategory.createMany({
+        data: DEFAULT_CATEGORIES.map((cat) => ({
+          restaurantId: restaurant.id,
+          name: cat.name,
+          sortOrder: cat.sortOrder,
+        })),
+      });
 
-      for (const st of DEFAULT_STATIONS) {
-        await tx.kitchenStation.create({
-          data: {
-            restaurantId: restaurant.id,
-            name: st.name,
-            code: st.code,
-            colorHex: st.colorHex,
-          },
-        });
-      }
+      await tx.kitchenStation.createMany({
+        data: DEFAULT_STATIONS.map((st) => ({
+          restaurantId: restaurant.id,
+          name: st.name,
+          code: st.code,
+          colorHex: st.colorHex,
+        })),
+      });
 
-      for (let i = 1; i <= data.initialTables; i++) {
-        const col = ((i - 1) % 4) * 3;
-        const row = Math.floor((i - 1) / 4) * 3;
-        const table = await tx.restaurantTable.create({
-          data: {
+      if (data.initialTables > 0) {
+        const tableRows = [];
+        for (let i = 1; i <= data.initialTables; i++) {
+          const col = ((i - 1) % 4) * 3;
+          const row = Math.floor((i - 1) / 4) * 3;
+          tableRows.push({
             restaurantId: restaurant.id,
             floorId: floor.id,
             sectionId: section.id,
@@ -169,22 +166,28 @@ authRouter.post('/setup-restaurant', async (req, res) => {
             posY: row,
             widthUnits: 2,
             heightUnits: 2,
-          },
+          });
+        }
+        await tx.restaurantTable.createMany({ data: tableRows });
+        const createdTables = await tx.restaurantTable.findMany({
+          where: { restaurantId: restaurant.id },
         });
-        const qr = generateQrTokenAndSignature(restaurant.id, table.id, 1);
-        await tx.tableQrCode.create({
-          data: {
-            restaurantId: restaurant.id,
-            tableId: table.id,
-            token: qr.token,
-            signature: qr.signature,
-            version: 1,
-          },
+        await tx.tableQrCode.createMany({
+          data: createdTables.map((table) => {
+            const qr = generateQrTokenAndSignature(restaurant.id, table.id, 1);
+            return {
+              restaurantId: restaurant.id,
+              tableId: table.id,
+              token: qr.token,
+              signature: qr.signature,
+              version: 1,
+            };
+          }),
         });
       }
 
       return { restaurant, owner };
-    });
+    }, { timeout: 20000, maxWait: 10000 });
 
     await recordAuditLog({
       restaurantId: result.restaurant.id,
