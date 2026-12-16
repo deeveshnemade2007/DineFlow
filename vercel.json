@@ -3,8 +3,8 @@
   "outputDirectory": "client/dist",
   "framework": "vite",
   "functions": {
-    "api/index.ts": {
-      "includeFiles": "server/prisma/**"
+    "api/index.js": {
+      "includeFiles": "{server/dist/**,server/prisma/**}"
     }
   },
   "rewrites": [

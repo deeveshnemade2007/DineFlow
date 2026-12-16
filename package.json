@@ -8,7 +8,7 @@
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix server run build && npm --prefix client run build",
-    "vercel-build": "npx prisma generate --schema=server/prisma/schema.prisma && npm --prefix server install && npm --prefix server run prisma:generate && npm --prefix client install && npm --prefix client run build",
+    "vercel-build": "npx prisma generate --schema=server/prisma/schema.prisma && npm --prefix server install && npm --prefix server run prisma:generate && npm --prefix server run build && npm --prefix client install && npm --prefix client run build",
     "test:api": "npm --prefix server test",
     "prisma:generate": "npm --prefix server run prisma:generate",
     "prisma:push": "npm --prefix server run prisma:push"

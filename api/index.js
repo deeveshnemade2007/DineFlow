@@ -1,9 +1,8 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApp } from '../server/src/app.js';
+import { createApp } from '../server/dist/app.js';
 
 const app = createApp();
 
-export default function handler(req: IncomingMessage, res: ServerResponse) {
+export default function handler(req, res) {
   try {
     if (req.url) {
       const parsed = new URL(req.url, 'http://localhost');
@@ -16,8 +15,8 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
         req.url = `/api${parsed.pathname.startsWith('/') ? '' : '/'}${parsed.pathname}${parsed.search}`;
       }
     }
-    return app(req as any, res as any);
-  } catch (err: any) {
+    return app(req, res);
+  } catch (err) {
     console.error('Vercel API handler error:', err);
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
