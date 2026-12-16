@@ -4,7 +4,7 @@ dotenv.config();
 
 const rawOrigins =
   process.env.CLIENT_ORIGIN ||
-  'http://localhost:5173,https://dineflow-rho-smoky.vercel.app';
+  'http://localhost:5173,https://dineflow-rho-smoky.vercel.app,https://dineflow-glitch21.vercel.app';
 
 export const env = {
   PORT: Number(process.env.PORT || 4000),

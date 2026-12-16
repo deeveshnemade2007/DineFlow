@@ -65,7 +65,16 @@ export async function apiRequest<T = unknown>(
   const data = text ? JSON.parse(text) : {};
 
   if (!res.ok) {
-    throw new ApiError(data.error || `Request failed (${res.status})`, res.status, data.details);
+    let message = data.error || `Request failed (${res.status})`;
+    const fieldErrors = data.details?.fieldErrors as Record<string, string[]> | undefined;
+    if (fieldErrors) {
+      const firstErr = Object.entries(fieldErrors)
+        .filter(([, msgs]) => Array.isArray(msgs) && msgs.length > 0)
+        .map(([field, msgs]) => `${field}: ${msgs[0]}`)
+        .join('; ');
+      if (firstErr) message = `${message} (${firstErr})`;
+    }
+    throw new ApiError(message, res.status, data.details);
   }
 
   return data as T;

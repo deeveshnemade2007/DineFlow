@@ -119,12 +119,14 @@ export function OwnerDashboardPage() {
   useEffect(() => {
     const socket = getSocket();
     const refresh = () => loadCore().catch(() => {});
+    const poll = setInterval(refresh, 8000);
     socket.on('order:created', refresh);
     socket.on('order:updated', refresh);
     socket.on('payment:completed', refresh);
     socket.on('floor:updated', refresh);
     socket.on('menu:updated', refresh);
     return () => {
+      clearInterval(poll);
       socket.off('order:created', refresh);
       socket.off('order:updated', refresh);
       socket.off('payment:completed', refresh);

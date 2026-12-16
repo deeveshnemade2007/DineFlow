@@ -1,5 +1,13 @@
 import { PrismaClient } from '@prisma/client';
 
-export const prisma = new PrismaClient({
-  log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-});
+const globalForPrisma = globalThis as unknown as { __dineflowPrisma?: PrismaClient };
+
+export const prisma =
+  globalForPrisma.__dineflowPrisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.__dineflowPrisma = prisma;
+}

@@ -28,6 +28,7 @@ export function KitchenDashboardPage() {
 
   useEffect(() => {
     const timer = setInterval(() => setNowTick(Date.now()), 15000);
+    const poll = setInterval(() => loadKds().catch(() => {}), 5000);
     const socket = getSocket();
     const onChange = () => loadKds().catch(() => {});
     socket.on('order:created', onChange);
@@ -35,6 +36,7 @@ export function KitchenDashboardPage() {
     socket.on('menu:updated', onChange);
     return () => {
       clearInterval(timer);
+      clearInterval(poll);
       socket.off('order:created', onChange);
       socket.off('order:updated', onChange);
       socket.off('menu:updated', onChange);

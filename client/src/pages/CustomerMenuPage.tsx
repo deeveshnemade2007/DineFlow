@@ -170,7 +170,7 @@ export function CustomerMenuPage() {
     };
   }, [qrToken, loadMenu, loadSessionState]);
 
-  // Real-time Socket listeners for live order/menu/bill/chat updates
+  // Real-time Socket listeners + 5s serverless polling fallback
   useEffect(() => {
     if (!sessionToken) return;
     const socket = getSocket();
@@ -181,6 +181,10 @@ export function CustomerMenuPage() {
     const refreshMenu = () => {
       loadMenu(sessionToken).catch(() => {});
     };
+
+    const poll = setInterval(() => {
+      refreshAll();
+    }, 5000);
 
     socket.on('order:created', refreshAll);
     socket.on('order:updated', (ord: any) => {
@@ -202,6 +206,7 @@ export function CustomerMenuPage() {
     });
 
     return () => {
+      clearInterval(poll);
       socket.off('order:created', refreshAll);
       socket.off('order:updated');
       socket.off('service:created', refreshAll);

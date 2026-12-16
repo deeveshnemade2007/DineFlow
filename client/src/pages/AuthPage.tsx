@@ -219,9 +219,11 @@ export function AuthPage() {
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs text-[#EDE9FE]">Currency</label>
+                <label className="mb-1 block text-xs text-[#EDE9FE]">Currency Symbol</label>
                 <input
                   value={currencySymbol}
+                  maxLength={5}
+                  placeholder="₹"
                   onChange={(e) => setCurrencySymbol(e.target.value)}
                   className="w-full rounded-xl border border-[#A78BFA]/20 bg-[#0B0F14] px-3 py-2 text-sm text-white"
                 />
