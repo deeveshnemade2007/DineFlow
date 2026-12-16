@@ -1,0 +1,71 @@
+const API_BASE = '/api';
+
+export function getStoredAuthToken(): string | null {
+  return localStorage.getItem('dineflow_token');
+}
+
+export function setStoredAuthToken(token: string | null) {
+  if (token) localStorage.setItem('dineflow_token', token);
+  else localStorage.removeItem('dineflow_token');
+}
+
+export function getTableSessionToken(qrToken?: string): string | null {
+  if (qrToken) {
+    return localStorage.getItem(`dineflow_table_session_${qrToken}`);
+  }
+  return localStorage.getItem('dineflow_table_session_active');
+}
+
+export function setTableSessionToken(token: string | null, qrToken?: string) {
+  if (token) {
+    localStorage.setItem('dineflow_table_session_active', token);
+    if (qrToken) localStorage.setItem(`dineflow_table_session_${qrToken}`, token);
+  } else {
+    localStorage.removeItem('dineflow_table_session_active');
+  }
+}
+
+export class ApiError extends Error {
+  status: number;
+  details?: unknown;
+  constructor(message: string, status: number, details?: unknown) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export async function apiRequest<T = unknown>(
+  path: string,
+  options: RequestInit & { tableSessionToken?: string | null } = {}
+): Promise<T> {
+  const { tableSessionToken, headers: customHeaders, ...rest } = options;
+  const authToken = getStoredAuthToken();
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(customHeaders as Record<string, string>),
+  };
+
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  if (tableSessionToken) {
+    headers['x-table-session'] = tableSessionToken;
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...rest,
+    headers,
+    credentials: 'include',
+  });
+
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : {};
+
+  if (!res.ok) {
+    throw new ApiError(data.error || `Request failed (${res.status})`, res.status, data.details);
+  }
+
+  return data as T;
+}

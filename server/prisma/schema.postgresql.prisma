@@ -1,0 +1,14 @@
+// PostgreSQL / Neon production schema mirror for DineFlow.
+// To deploy with PostgreSQL:
+// 1. Copy this file over prisma/schema.prisma
+// 2. Set DATABASE_URL="postgresql://user:pass@host/db?sslmode=require"
+// 3. Run: npx prisma migrate deploy
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

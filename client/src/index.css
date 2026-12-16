@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --df-bg: #0B0F14;
+    --df-primary: #0F172A;
+    --df-secondary: #7C3AED;
+    --df-accent: #22D3EE;
+    --df-tertiary: #A78BFA;
+    --df-light-bg: #EDE9FE;
+    --df-card: #131C2E;
+    --df-border: rgba(167, 139, 250, 0.16);
+    --df-text: #F8FAFC;
+    --df-muted: #94A3B8;
+  }
+
+  html.light {
+    --df-bg: #EDE9FE;
+    --df-primary: #FFFFFF;
+    --df-card: #FFFFFF;
+    --df-border: rgba(124, 58, 237, 0.18);
+    --df-text: #0F172A;
+    --df-muted: #475569;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--df-bg);
+    color: var(--df-text);
+    overflow-x: hidden;
+  }
+
+  h1, h2, .font-display {
+    font-family: 'Syne', 'Space Grotesk', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  h3, h4, .font-subheading {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bento-card {
+  background: linear-gradient(145deg, rgba(23, 32, 51, 0.92), rgba(15, 23, 42, 0.96));
+  border: 1px solid var(--df-border);
+  box-shadow: 0 10px 35px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(237, 233, 254, 0.06);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+html.light .bento-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(237, 233, 254, 0.55));
+  box-shadow: 0 12px 30px -15px rgba(124, 58, 237, 0.22);
+}
+
+.bento-card:hover {
+  border-color: rgba(34, 211, 238, 0.38);
+}
+
+.neon-glow {
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.32), 0 0 48px rgba(34, 211, 238, 0.14);
+}
+
+.neon-text-gradient {
+  background: linear-gradient(120deg, #EDE9FE 0%, #A78BFA 38%, #22D3EE 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.light .neon-text-gradient {
+  background: linear-gradient(120deg, #0F172A 0%, #7C3AED 55%, #0891B2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(167, 139, 250, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes pulseRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); }
+}
+
+.pulse-ring {
+  animation: pulseRing 2.2s infinite;
+}
