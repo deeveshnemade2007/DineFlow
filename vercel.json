@@ -3,11 +3,15 @@
   "outputDirectory": "client/dist",
   "framework": "vite",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "includeFiles": "server/prisma/**"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__path=:path*"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"

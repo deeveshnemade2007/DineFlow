@@ -62,7 +62,17 @@ export async function apiRequest<T = unknown>(
   });
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
+  let data: any = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      if (!res.ok) {
+        throw new ApiError(`Server error (${res.status}): ${text.slice(0, 140)}`, res.status);
+      }
+      throw new ApiError('Unexpected non-JSON response from server', res.status);
+    }
+  }
 
   if (!res.ok) {
     let message = data.error || `Request failed (${res.status})`;
