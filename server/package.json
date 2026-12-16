@@ -8,6 +8,8 @@
     "start": "node dist/index.js",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
+    "prisma:supabase:generate": "prisma generate --schema=prisma/schema.postgresql.prisma",
+    "prisma:supabase:push": "prisma db push --schema=prisma/schema.postgresql.prisma",
     "test": "tsx --test tests/api.test.ts"
   },
   "dependencies": {

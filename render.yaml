@@ -3,8 +3,8 @@ services:
     name: dineflow-api
     runtime: node
     rootDir: server
-    buildCommand: npm install && npx prisma generate && npm run build
-    startCommand: npm start
+    buildCommand: npm install && npx prisma generate --schema=prisma/schema.postgresql.prisma && npm run build
+    startCommand: npx prisma db push --schema=prisma/schema.postgresql.prisma && npm start
     envVars:
       - key: NODE_ENV
         value: production
@@ -12,9 +12,13 @@ services:
         value: 4000
       - key: DATABASE_URL
         sync: false
+      - key: SUPABASE_URL
+        value: https://jxfbcdgtzahdpgizwzrk.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_joRx09RSgb_O1ZGryr8nJQ_ahUplHHx
       - key: JWT_SECRET
         generateValue: true
       - key: QR_HMAC_SECRET
         generateValue: true
       - key: CLIENT_ORIGIN
-        sync: false
+        value: https://dineflow-rho-smoky.vercel.app,http://localhost:5173

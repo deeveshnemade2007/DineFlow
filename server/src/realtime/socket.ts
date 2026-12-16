@@ -8,7 +8,7 @@ let io: SocketIOServer | null = null;
 export function initSocketIO(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.CLIENT_ORIGIN,
+      origin: env.ALLOWED_ORIGINS,
       credentials: true,
     },
   });

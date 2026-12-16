@@ -25,7 +25,13 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: env.CLIENT_ORIGIN,
+      origin: (origin, callback) => {
+        if (!origin || env.ALLOWED_ORIGINS.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error(`Origin ${origin} not allowed by CORS`));
+        }
+      },
       credentials: true,
     })
   );
@@ -43,7 +49,12 @@ export function createApp() {
   );
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'dineflow-api', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      service: 'dineflow-api',
+      supabaseUrl: env.SUPABASE_URL,
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRouter);
