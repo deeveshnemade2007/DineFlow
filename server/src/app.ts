@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
+import { prisma } from './lib/prisma.js';
 import { authRouter } from './routes/auth.js';
 import { tablesRouter } from './routes/tables.js';
 import { qrRouter } from './routes/qr.js';
@@ -52,10 +53,22 @@ export function createApp() {
     })
   );
 
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
+  app.get('/api/health', async (_req, res) => {
+    let database = 'ok';
+    let databaseError: string | null = null;
+    try {
+      await prisma.$queryRawUnsafe('SELECT 1');
+    } catch (err: any) {
+      database = 'error';
+      databaseError = `${err?.code || err?.name || 'DB_ERROR'}: ${err?.message || 'Unknown error'}`.slice(0, 240);
+    }
+
+    res.status(database === 'ok' ? 200 : 503).json({
+      status: database === 'ok' ? 'ok' : 'degraded',
       service: 'dineflow-api',
+      database,
+      databaseError,
+      hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
       supabaseUrl: env.SUPABASE_URL,
       timestamp: new Date().toISOString(),
     });

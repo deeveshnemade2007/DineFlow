@@ -224,9 +224,14 @@ authRouter.post('/setup-restaurant', async (req, res) => {
       },
       restaurant: result.restaurant,
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error('Setup restaurant error:', err);
-    res.status(500).json({ error: 'Failed to setup restaurant' });
+    const code = err?.code ? ` (${err.code})` : '';
+    const hint =
+      err?.code === 'P1001'
+        ? 'Database unreachable from Vercel — use Supabase IPv4 Session/Transaction Pooler URL in DATABASE_URL.'
+        : err?.message?.split('\n')?.pop() || 'Failed to setup restaurant';
+    res.status(500).json({ error: `Failed to setup restaurant${code}: ${hint}` });
   }
 });
 
